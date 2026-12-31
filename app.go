@@ -8,49 +8,33 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-// openFileWindow creates a file open dialog and calls the given callback function with the selected file.
-// If the user cancels the dialog, the error argument will be set to an error with message "cancelled".
-func openFileWindow(parent fyne.Window, callback func(r fyne.URIReadCloser, e error)) {
-	dialog.NewFileOpen(func(r fyne.URIReadCloser, e error) {
-		callback(r, e)
-	}, parent).Show()
-}
-
-// selectFiles prompts the user to select a commission report and returns the path to the selected file.
+// selectFiles prompts for a report type and file path, returning empty values if the window is closed.
 func selectFiles(a fyne.App) (string, string) {
 	window := a.NewWindow("Report Extractor")
-	window.SetContent(widget.NewLabel("Please select the commission report:"))
+
 	window.Resize(fyne.NewSize(900, 800))
 
-	files := make([]*widget.Entry, 3)
-	buttons := make([]*widget.Button, 3)
-
-	options := []string{"commission", "royalty"}
-	list := widget.NewSelect(options, func(s string) {
+	file := widget.NewEntry()
+	list := widget.NewSelect([]string{"commission", "royalty"}, nil)
+	browseButton := widget.NewButton("Browse", func() {
+		// Fyne returns a nil reader on cancellation; successful readers must be closed.
+		dialog.ShowFileOpen(func(reader fyne.URIReadCloser, err error) {
+			if err != nil {
+				dialog.ShowError(err, window)
+				return
+			}
+			if reader == nil {
+				return
+			}
+			defer reader.Close()
+			file.SetText(reader.URI().Path())
+		}, window)
 	})
 
-	for i := range files {
-		files[i] = widget.NewEntry()
-		buttons[i] = widget.NewButton("Browse", func(i int) func() {
-			return func() {
-				openFileWindow(window, func(r fyne.URIReadCloser, e error) {
-					if e != nil {
-						return
-					}
-					files[i].SetText(r.URI().Path())
-				})
-			}
-		}(i))
-	}
-
-	var selection string
-	var filePaths []string
+	var selection, filePath string
 	submitButton := widget.NewButton("Submit", func() {
 		selection = list.Selected
-		filePaths = make([]string, len(files))
-		for i, entry := range files {
-			filePaths[i] = entry.Text
-		}
+		filePath = file.Text
 		window.Close()
 	})
 
@@ -60,17 +44,13 @@ func selectFiles(a fyne.App) (string, string) {
 		list,
 		layout.NewSpacer(),
 		widget.NewLabelWithStyle("Select the commission report:", fyne.TextAlignCenter, fyne.TextStyle{Bold: true}),
-		files[0],
-		buttons[0],
+		file,
+		browseButton,
 		layout.NewSpacer(),
 		submitButton,
 	))
 
 	window.ShowAndRun()
 
-	window.SetCloseIntercept(func() {
-		window.Close()
-	})
-
-	return selection, filePaths[0]
+	return selection, filePath
 }

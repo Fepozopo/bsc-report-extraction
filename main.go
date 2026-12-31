@@ -7,6 +7,7 @@ import (
 	"fyne.io/fyne/v2/app"
 )
 
+// main initializes the application, collects a report selection, and processes the selected file.
 func main() {
 	startTime := time.Now()
 
@@ -17,7 +18,8 @@ func main() {
 	}
 	defer logFile.Close()
 
-	myApp := app.New()
+	// A stable reverse-domain ID gives Fyne a persistent namespace for preferences.
+	myApp := app.NewWithID("com.github.fepozopo.bsc-report-extraction")
 	defer myApp.Quit()
 
 	reportType, inputExcelFile := selectFiles(myApp)

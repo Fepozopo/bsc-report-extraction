@@ -12,7 +12,7 @@ A co-worker came to me and asked if I could automate this task for her. Normally
 
 Before you begin, ensure you have the following installed on your system:
 
-- Go programming language (version 1.16 or later)
+- Go programming language (version 1.24 or later)
 - A C compiler for your target platform (e.g., GCC for Linux, Clang for macOS, or MinGW for Windows) because this program uses the Fyne GUI toolkit, which requires C bindings.
 - You can optionally use zig as a C cross-compiler for all OS targets. The Makefile uses zig for Windows and Linux by default, but you can also use it for macOS if you aren't on that platform.
 
@@ -32,6 +32,7 @@ Before you begin, ensure you have the following installed on your system:
 
 To build the program, I've included a Makefile. You can run `make <target>` to build the program for different platforms. You can also run `make clean` to remove the `bin` folder that contains the compiled binaries.
 The targets are:
+
 ```bash
 make windows-amd
 make windows-arm
@@ -40,6 +41,7 @@ make linux-arm
 make macos-amd
 make macos-arm
 ```
+
 You can also run `make all` to build all the targets.
 
 These commands will build the program for the specified platform and output the binary to the `bin` folder.
