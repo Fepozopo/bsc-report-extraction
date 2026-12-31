@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"fyne.io/fyne/v2/app"
+	"github.com/ncruces/zenity"
 )
 
 // main initializes the application, collects a report selection, and processes the selected file.
@@ -13,7 +14,8 @@ func main() {
 
 	logger, logFile, err := CreateLogger("main", "", "", "ERROR")
 	if err != nil {
-		logger.Printf("failed to create log file: %v", err)
+		// Native dialogs remain visible when the Windows build has no console.
+		_ = zenity.Error(fmt.Sprintf("Failed to create log file: %v", err), zenity.Title("Report Extractor"))
 		return
 	}
 	defer logFile.Close()
@@ -34,13 +36,9 @@ func main() {
 	err = processExcelFile(reportType, inputExcelFile)
 	if err != nil {
 		logger.Printf("Error processing Excel file: %v", err)
+		_ = zenity.Error(fmt.Sprintf("Error processing Excel file: %v", err), zenity.Title("Report Extractor"))
 		return
 	}
 
-	fmt.Printf("Done!\nElapsed time: %v\n", time.Since(startTime))
-
-	for i := 0; i < 3; i++ {
-		fmt.Printf("Quitting in %d seconds...\n", 3-i)
-		time.Sleep(1 * time.Second)
-	}
+	_ = zenity.Info(fmt.Sprintf("Done!\nElapsed time: %v", time.Since(startTime)), zenity.Title("Report Extractor"))
 }

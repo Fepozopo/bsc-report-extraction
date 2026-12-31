@@ -14,6 +14,7 @@ Before you begin, ensure you have the following installed on your system:
 
 - Go programming language (version 1.24 or later)
 - A C compiler for your target platform (e.g., GCC for Linux, Clang for macOS, or MinGW for Windows) because this program uses the Fyne GUI toolkit, which requires C bindings.
+- On Linux, `zenity`, `matedialog`, or `qarma` must be installed to display file selection and status dialogs. On macOS, the system `osascript` utility is used.
 - You can optionally use zig as a C cross-compiler for all OS targets. The Makefile uses zig for Windows and Linux by default, but you can also use it for macOS if you aren't on that platform.
 
 ## Quick Start
@@ -23,7 +24,8 @@ Before you begin, ensure you have the following installed on your system:
 
 ## Usage
 
-1. The program will open a GUI window where you can select the report type and the input Excel file.
+1. The program will open a GUI window where you can select the report type and choose the input Excel file using the system file picker.
+   Windows builds created by the Makefile run without a console window.
 2. The program will process the Excel file and create a new file for each sales rep group.
 3. These new files will be saved in the "output" directory in the same directory as the input file. If the "output" directory does not exist, it will be created.
 4. The program will also create a log file in the "logs-bsc" directory in the temporary directory of the current user. If the "logs-bsc" directory does not exist, it will be created.
